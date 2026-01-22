@@ -1,5 +1,80 @@
 @import "tailwindcss";
+@reference "./theme.css";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/** Components */
+@layer components {
+    .card {
+        @apply relative flex-1 rounded-2xl p-4 md:p-5 shadow-sm ring-1 ring-zinc-200 bg-card;
+    }
+
+    .card-sm {
+        @apply rounded-xl p-3 shadow-sm ring-1 ring-zinc-200 bg-card;
+    }
+
+    .card-lg {
+        @apply rounded-lg shadow-lg ring-1 ring-zinc-200 bg-card;
+    }
+
+    .btn {
+        @apply rounded-lg px-3 py-2 text-sm font-medium shadow-sm ring-1 ring-zinc-200 transition-colors bg-card text-muted;
+    }
+
+    .btn:hover {
+        @apply bg-hover text-primary;
+    }
+
+    .btn-icon {
+        @apply p-1 rounded transition-colors;
+    }
+
+    .btn-icon:hover {
+        @apply bg-hover;
+    }
+
+    .input {
+        @apply w-full rounded-lg border border-zinc-300 px-4 py-2 text-sm shadow-sm transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-card text-primary;
+    }
+
+    .input::placeholder {
+        @apply text-quaternary;
+    }
+
+    .dropdown {
+        @apply absolute z-10 mt-1 w-full rounded-lg border border-zinc-200 shadow-lg bg-card;
+    }
+
+    .dropdown-item {
+        @apply cursor-pointer px-4 py-2 text-sm transition-colors text-primary;
+    }
+
+    .dropdown-item:hover {
+        @apply bg-hover;
+    }
+}
+
+/** Utilities */
+@layer utilities {
+    .text-label {
+        @apply text-xs font-medium text-tertiary;
+    }
+
+    .text-description {
+        @apply text-xs md:text-sm text-secondary;
+    }
+
+    .text-heading {
+        @apply text-lg md:text-xl font-semibold text-primary;
+    }
+
+    .text-subheading {
+        @apply text-sm font-semibold text-primary;
+    }
+
+    .text-body {
+        @apply text-sm text-primary;
+    }
+
+    .text-caption {
+        @apply text-[10px] text-tertiary;
+    }
+}
