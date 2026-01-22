@@ -1,3 +1,4 @@
+import FavoriteCard from "@/feature/favorites/ui/favoriteCard";
 import LocationSearchBar from "@feature/location/ui/LocationSearchBar";
 import WeatherSummaryCard from "@feature/weatherSummary/ui/WeatherSummaryCard";
 import { useCurrentLocation } from "@shared/hooks/useCurrentLocation";
@@ -29,6 +30,7 @@ export default function Home() {
                 </header>
                 <LocationSearchBar />
                 <WeatherSummaryCard />
+                <FavoriteCard />
             </div>
         </main>
     );
