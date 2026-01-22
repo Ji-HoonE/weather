@@ -1,32 +1,6 @@
-import koreaDistricts from "../data/korea_districts.json";
-import gridData from "../data/weather_forcast_area.json";
-import type { IDistrict } from "../type/type";
-
-export interface GridDistrictData {
-    "구분": string;
-    "행정구역코드": string;
-    "1단계": string;
-    "2단계": string;
-    "3단계": string;
-    "격자 X": string;
-    "격자 Y": string;
-    "경도(시)": string;
-    "경도(분)": string;
-    "경도(초)": string;
-    "위도(시)": string;
-    "위도(분)": string;
-    "위도(초)": string;
-    "경도(초/100)": string;
-    "위도(초/100)": string;
-    "위치업데이트": string;
-    "": string;
-}
-
-export interface DistrictInfo {
-    level1: string;
-    level2: string | null;
-    level3: string | null;
-}
+import koreaDistricts from "@shared/data/korea_districts.json";
+import gridData from "@shared/data/weather_forcast_area.json";
+import type { IDistrict, IDistrictInfo, IGridDistrictData } from "@shared/type/type";
 
 /**
  * 지역 검색 유틸리티
@@ -82,42 +56,10 @@ export class DistrictUtil {
     static formatDistrictName(district: IDistrict): string {
         return district.fullName.replace(/-/g, " ");
     }
-
-    /**
-     * 격자 좌표로 행정구역 정보 찾기
-     * 같은 격자 좌표를 가진 여러 행정구역이 있을 경우, 가장 상세한 것(3단계까지 있는 것)을 선택
-     * @param nx 격자 X 좌표
-     * @param ny 격자 Y 좌표
-     * @returns 행정구역 정보 또는 null
-     */
-    static getDistrictByGrid(nx: number, ny: number): DistrictInfo | null {
-        const data = gridData as GridDistrictData[];
-        const matches = data.filter((item) => {
-            const gridX = parseInt(item["격자 X"], 10);
-            const gridY = parseInt(item["격자 Y"], 10);
-            return gridX === nx && gridY === ny;
-        });
-
-        if (matches.length === 0) {
-            return null;
-        }
-        const sorted = matches.sort((a, b) => {
-            const aLevel = this.getDistrictLevel(a);
-            const bLevel = this.getDistrictLevel(b);
-            return bLevel - aLevel;
-        });
-        const mostDetailed = sorted[0];
-        return {
-            level1: mostDetailed["1단계"] || "",
-            level2: mostDetailed["2단계"] || null,
-            level3: mostDetailed["3단계"] || null,
-        };
-    }
-
     /**
      * 행정구역의 단계 수 계산 (3단계가 있으면 3, 2단계만 있으면 2, 1단계만 있으면 1)
      */
-    private static getDistrictLevel(item: GridDistrictData): number {
+    private static getDistrictLevel(item: IGridDistrictData): number {
         if (item["3단계"] && item["3단계"].trim() !== "") return 3;
         if (item["2단계"] && item["2단계"].trim() !== "") return 2;
         return 1;
@@ -128,7 +70,7 @@ export class DistrictUtil {
      * @param district 행정구역 정보
      * @returns 표시용 문자열 (예: "서울특별시 종로구 청운효자동" 또는 "서울특별시 종로구")
      */
-    static formatDistrictInfo(district: DistrictInfo): string {
+    static formatDistrictInfo(district: IDistrictInfo): string {
         const parts: string[] = [district.level1];
         if (district.level2) parts.push(district.level2);
         if (district.level3) parts.push(district.level3);
@@ -141,7 +83,7 @@ export class DistrictUtil {
      * @param defaultText 위치 정보가 없을 때 표시할 기본 텍스트 (기본값: "위치 정보 없음")
      * @returns 표시용 문자열 (예: "서울특별시 종로구 청운효자동" 또는 기본 텍스트)
      */
-    static getLocationName(district: DistrictInfo | null, defaultText = "위치 정보 없음"): string {
+    static getLocationName(district: IDistrictInfo | null, defaultText = "위치 정보 없음"): string {
         if (!district) return defaultText;
         return this.formatDistrictInfo(district);
     }
@@ -182,10 +124,13 @@ export class DistrictUtil {
      * @param lon 경도
      * @returns 행정구역 정보 또는 null
      */
-    static getDistrictByLatLon(lat: number, lon: number): DistrictInfo | null {
-        const data = gridData as GridDistrictData[];
+    static getDistrictByLatLon(lat: number | null, lon: number | null): IDistrictInfo | null {
+        if (lat === null || lon === null) {
+            return null;
+        }
+        const data = gridData as IGridDistrictData[];
 
-        let closest: GridDistrictData | null = null;
+        let closest: IGridDistrictData | null = null;
         let minDistance = Infinity;
 
         for (const item of data) {
@@ -209,5 +154,53 @@ export class DistrictUtil {
             level2: closest["2단계"] || null,
             level3: closest["3단계"] || null,
         };
+    }
+    /**
+   * 지역 정보(IDistrict)로 위도/경도 찾기
+   * @param district 지역 정보
+   * @returns 위도/경도 또는 null
+   */
+    static getCoordinateByDistrict(district: IDistrict): { lat: number; lon: number } | null {
+        const data = gridData as IGridDistrictData[];
+        const parts = district.parts;
+
+        let matches: IGridDistrictData[] = [];
+
+        if (parts.length === 3 && parts[2]) {
+            matches = data.filter(
+                (item) =>
+                    item["1단계"] === parts[0] &&
+                    item["2단계"] === parts[1] &&
+                    item["3단계"] === parts[2]
+            );
+        } else if (parts.length === 2 && parts[1]) {
+            matches = data.filter(
+                (item) =>
+                    item["1단계"] === parts[0] &&
+                    item["2단계"] === parts[1] &&
+                    (!item["3단계"] || item["3단계"].trim() === "")
+            );
+        } else if (parts.length === 1) {
+            matches = data.filter(
+                (item) =>
+                    item["1단계"] === parts[0] &&
+                    (!item["2단계"] || item["2단계"].trim() === "") &&
+                    (!item["3단계"] || item["3단계"].trim() === "")
+            );
+        }
+
+        if (matches.length === 0) {
+            return null;
+        }
+
+        const match = matches[0];
+        const lat = parseFloat(match["위도(초/100)"]);
+        const lon = parseFloat(match["경도(초/100)"]);
+
+        if (isNaN(lat) || isNaN(lon)) {
+            return null;
+        }
+
+        return { lat, lon };
     }
 }

@@ -1,22 +1,27 @@
 import { create } from "zustand";
 import { useShallow } from "zustand/react/shallow";
-import type { ICoordinate } from "../../../shared/type/type";
+import type { ICoordinate } from "@shared/type/type";
 
-interface WeatherState {
-    coords: ICoordinate | null;
+interface IWeatherState {
+    coords: ICoordinate;
     setCoords: (coords: ICoordinate | null) => void;
 }
-
 /**
  * @description 날씨 관련 정보 스토어
  */
-export const useWeatherStore = create<WeatherState>((set) => ({
-    coords: null,
-    latLon: null,
+export const useWeatherStore = create<IWeatherState>((set) => ({
+    coords: {
+        lat: null,
+        lon: null,
+    },
     setCoords: (coords) => {
         if (coords === null) {
-            set({ coords: null });
-            return;
+            set({
+                coords: {
+                    lat: null,
+                    lon: null,
+                },
+            }); return;
         }
         set({
             coords: {
@@ -26,8 +31,6 @@ export const useWeatherStore = create<WeatherState>((set) => ({
         });
     },
 }));
-
-
 /**
  * @description 날씨 스토어의 액션만 선택하는 훅
  */
