@@ -201,6 +201,84 @@ export class DistrictUtil {
             return null;
         }
 
-        return { lat, lon };
+        return {
+            lat: Number(lat.toFixed(5)),
+            lon: Number(lon.toFixed(5)),
+        };
+    }
+    /**
+   * 위도/경도 좌표로 가장 가까운 행정구역의 행정구역 코드 찾기
+   * @param lat 위도
+   * @param lon 경도
+   * @returns 행정구역 코드 또는 null
+   */
+    static getDistrictCodeByLatLon(lat: number | null, lon: number | null): string | null {
+        if (lat === null || lon === null) {
+            return null;
+        }
+        const data = gridData as IGridDistrictData[];
+
+        let closest: IGridDistrictData | null = null;
+        let minDistance = Infinity;
+
+        for (const item of data) {
+            const itemLon = parseFloat(item["경도(초/100)"]);
+            const itemLat = parseFloat(item["위도(초/100)"]);
+
+            if (isNaN(itemLon) || isNaN(itemLat)) {
+                continue;
+            }
+            const distance = this.haversineDistance(lat, lon, itemLat, itemLon);
+            if (distance < minDistance || (distance === minDistance && closest && this.getDistrictLevel(item) > this.getDistrictLevel(closest))) {
+                minDistance = distance;
+                closest = item;
+            }
+        }
+        if (!closest) {
+            return null;
+        }
+        return closest["행정구역코드"] || null;
+    }
+
+    /**
+     * 지역 정보(IDistrict)로 행정구역 코드 찾기
+     * @param district 지역 정보
+     * @returns 행정구역 코드 또는 null
+     */
+    static getDistrictCodeByDistrict(district: IDistrict): string | null {
+        const data = gridData as IGridDistrictData[];
+        const parts = district.parts;
+
+        let matches: IGridDistrictData[] = [];
+
+        if (parts.length === 3 && parts[2]) {
+            matches = data.filter(
+                (item) =>
+                    item["1단계"] === parts[0] &&
+                    item["2단계"] === parts[1] &&
+                    item["3단계"] === parts[2]
+            );
+        } else if (parts.length === 2 && parts[1]) {
+            matches = data.filter(
+                (item) =>
+                    item["1단계"] === parts[0] &&
+                    item["2단계"] === parts[1] &&
+                    (!item["3단계"] || item["3단계"].trim() === "")
+            );
+        } else if (parts.length === 1) {
+            matches = data.filter(
+                (item) =>
+                    item["1단계"] === parts[0] &&
+                    (!item["2단계"] || item["2단계"].trim() === "") &&
+                    (!item["3단계"] || item["3단계"].trim() === "")
+            );
+        }
+
+        if (matches.length === 0) {
+            return null;
+        }
+
+        const match = matches[0];
+        return match["행정구역코드"] || null;
     }
 }

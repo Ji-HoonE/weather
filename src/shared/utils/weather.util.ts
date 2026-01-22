@@ -136,4 +136,25 @@ export class WeatherUtil {
             .map((x) => Number(x.fcstValue))
             .filter(Number.isFinite);
     }
+    /**
+      * @description 온도에 따른 색상 클래스 반환
+      * @param temp 온도 값
+      * @returns Tailwind CSS 색상 클래스
+     */
+    static getTemperatureColor(temp: number | null): string {
+        if (temp === null || temp === undefined) return "text-primary";
+        if (temp <= 0) {
+            return "text-temp-cold";
+        } else if (temp <= 10) {
+            return "text-temp-cool";
+        } else if (temp <= 20) {
+            return "text-temp-mild";
+        } else if (temp <= 25) {
+            return "text-temp-warm";
+        } else if (temp <= 30) {
+            return "text-temp-hot";
+        } else {
+            return "text-temp-very-hot";
+        }
+    }
 }

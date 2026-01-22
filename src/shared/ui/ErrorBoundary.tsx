@@ -23,7 +23,7 @@ export const ErrorBoundary = () => {
         return (
             <main className="flex min-h-screen items-center justify-center">
                 <p className="text-body text-secondary">
-                    서버에서 잘못된 날씨 정보가 내려오고 있습니다. 잠시후 다시시도해주세요.
+                    날씨 정보 오류입니다. 잠시후 다시시도해주세요.
                 </p>
             </main>
         );
