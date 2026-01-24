@@ -31,6 +31,10 @@ const useFavoritePlace = ({ coords, locationName }: UseFavoritePlaceParams) => {
         if (isFavorite) {
             removeFavorite(favoriteId);
         } else {
+            if (favorites.length >= 6) {
+                alert("즐겨찾기는 최대 6개까지 등록할 수 있습니다.");
+                return;
+            };
             addFavorite({
                 id: favoriteId,
                 name: locationName,

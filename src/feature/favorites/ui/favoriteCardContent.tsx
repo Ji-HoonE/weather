@@ -9,13 +9,22 @@ import { useNavigate } from "react-router";
 import { WeatherUtil } from "@/shared/utils/weather.util";
 import { useWeatherAction } from "@/feature/weatherSummary/model/weatherStore";
 
+interface IWeatherInfo {
+    currentTemp: number | null;
+    currentSky: string | null;
+    tempMax: number | null;
+    tempMin: number | null;
+    id: string | null;
+}
+
 interface FavoriteCardContentProps {
     favorite: IFavorite;
+    weatherInfo: IWeatherInfo;
 }
 /**
  * @description 즐겨찾기 카드 컨텐츠
  */
-const FavoriteCardContent = ({ favorite }: FavoriteCardContentProps) => {
+const FavoriteCardContent = ({ favorite, weatherInfo }: FavoriteCardContentProps) => {
     const navigate = useNavigate();
     const { setCoords } = useWeatherAction();
     const { isEditing, editedName, inputRef, handleEditClick, handleSave, handleKeyDown, setEditedName } = useEditFavorite(favorite);
@@ -23,7 +32,6 @@ const FavoriteCardContent = ({ favorite }: FavoriteCardContentProps) => {
         coords: favorite.coords,
         locationName: favorite.name,
     });
-
     /** 즐겨찾기 날씨 상세정보 페이지 이동 */
     const handleDetailClick = () => {
         setCoords({
@@ -81,13 +89,13 @@ const FavoriteCardContent = ({ favorite }: FavoriteCardContentProps) => {
                     )}
                 </div>
                 <div className="flex flex-col gap-1" aria-label="현재 기온">
-                    <p className={`text-2xl font-semibold text-primary ${WeatherUtil.getTemperatureColor(22)}`}>
-                        22°
+                    <p className={`text-2xl font-semibold text-primary ${WeatherUtil.getTemperatureColor(weatherInfo?.currentTemp ?? null)}`}>
+                        {weatherInfo?.currentTemp}°
                     </p>
                     <p className="text-label">
-                        15° / 25°
+                        {weatherInfo?.tempMin}° / {weatherInfo?.tempMax}°
                     </p>
-                    <p className="mt-1 text-[11px] font-medium text-muted">맑음</p>
+                    <p className="mt-1 text-[11px] font-medium text-muted">{weatherInfo?.currentSky}</p>
                 </div>
             </div>
         </article>
