@@ -1,6 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
 import { useWeatherAction } from "@feature/weatherSummary/model/weatherStore";
-import { GEOLOCATION_ERROR_MESSAGE } from "@shared/constants/constants";
+import { useCallback, useEffect } from "react";
 
 /**
  * @description 현재 위치 정보 가져오기
@@ -9,9 +8,6 @@ import { GEOLOCATION_ERROR_MESSAGE } from "@shared/constants/constants";
 export const useCurrentLocation = () => {
     /** 위치 좌표 설정 */
     const { setCoords } = useWeatherAction();
-    /** 에러 코드 */
-    const [errorCode, setErrorCode] = useState<number | null>(null);
-
     /** 현재 위치 조회 */
     const getLocation = useCallback(() => {
         navigator.geolocation.getCurrentPosition(
@@ -21,21 +17,17 @@ export const useCurrentLocation = () => {
                     lon: Number(position.coords.longitude.toFixed(5)),
                 };
                 setCoords(coord);
-                setErrorCode(null);
             },
             (err) => {
-                setErrorCode(err.code);
+                setCoords({ lat: null, lon: null });
+                console.error(err);
             }
         );
-    }, []);
-    /** 현재 위치 조회 */
+    }, [setCoords]);
+
     useEffect(() => {
         getLocation();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-    /** 에러 코드 체크 */
-    if (errorCode !== null) {
-        throw new Error(GEOLOCATION_ERROR_MESSAGE[errorCode as keyof typeof GEOLOCATION_ERROR_MESSAGE]);
-    }
+    }, [getLocation]);
+
     return { getLocation };
 };
