@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { FaStar } from "react-icons/fa";
 import { WeatherUtil } from "@/shared/utils/weather.util";
 import useFavoritePlace from "@feature/favorites/hooks/useFavoritePlace";
+import WeatherSummaryCardEmpty from "./WeatherSummaryCardEmpty";
 
 
 
@@ -16,6 +17,7 @@ const WeatherSummaryCardContent = () => {
     const coords = useWeatherStore((state) => state.coords);
     /** 날씨 데이터 */
     const { data } = useGetCurrentWeatherInfo(coords);
+
     /** 지역 이름 */
     const locationName = useMemo(() => {
         const districtInfo = DistrictUtil.getDistrictByLatLon(coords.lat, coords.lon);
@@ -31,13 +33,13 @@ const WeatherSummaryCardContent = () => {
     const currentTempColor = WeatherUtil.getTemperatureColor(data?.currentTemp ?? null);
 
     return (
-        <article
+        data ? <article
             className="relative flex-1 card"
             aria-label="현재 위치 날씨"
         >
             <button
                 onClick={handleToggleFavorite}
-                className="absolute top-2 right-2 btn-icon z-10 cursor-pointer"
+                className="absolute top-2 right-2 btn-icon cursor-pointer"
                 aria-label={isFavorite ? "즐겨찾기 제거" : "즐겨찾기 추가"}
             >
                 <FaStar className={`w-4 h-4 ${isFavorite ? "fill-yellow-400 text-yellow-400" : "text-quaternary"}`} />
@@ -75,10 +77,10 @@ const WeatherSummaryCardContent = () => {
                                 <li
                                     key={`${h?.date}-${h?.time}-${index}`}
                                     className="
-                            flex w-[92px] flex-shrink-0 flex-col items-center
-                            rounded-2xl border border-gray-200 bg-white
-                            px-2.5 py-3 shadow-sm
-                        "
+                        flex w-[92px] flex-shrink-0 flex-col items-center
+                        rounded-2xl border border-gray-200 bg-white
+                        px-2.5 py-3 shadow-sm
+                    "
                                 >
                                     <p className="text-[10px] font-medium text-tertiary">
                                         {h?.date}
@@ -98,7 +100,8 @@ const WeatherSummaryCardContent = () => {
                     </ol>
                 </div>
             </section>
-        </article>
+        </article> : <WeatherSummaryCardEmpty />
+
     );
 };
 

@@ -1,4 +1,4 @@
-import FavoriteCard from "@/feature/favorites/ui/favoriteCard";
+import FavoriteCard from "@/feature/favorites/ui/FavoriteCard";
 import LocationSearchBar from "@feature/location/ui/LocationSearchBar";
 import WeatherSummaryCard from "@feature/weatherSummary/ui/WeatherSummaryCard";
 import { useCurrentLocation } from "@shared/hooks/useCurrentLocation";

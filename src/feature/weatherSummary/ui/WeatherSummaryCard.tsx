@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import WeatherSummaryCardContent from "@feature/weatherSummary/ui/WeatherSummaryCardContent";
 import { useWeatherStore } from "@feature/weatherSummary/model/weatherStore";
 import WeatherSummaryCardSkeleton from "@feature/weatherSummary/ui/WeatherSummaryCardSkeleton";
+import WeatherSummaryCardEmpty from "./WeatherSummaryCardEmpty";
 
 
 
@@ -22,14 +23,7 @@ const WeatherSummaryCard = () => {
                 <Suspense fallback={<WeatherSummaryCardSkeleton />}>
                     <WeatherSummaryCardContent />
                 </Suspense>
-            ) : <article
-                className="relative flex-1 card"
-                aria-label="현재 위치 날씨"
-            >
-                <div className="flex items-center justify-center py-16 md:py-20">
-                    <p className="text-body text-secondary">해당 장소의 정보가 제공되지 않습니다.</p>
-                </div>
-            </article>
+            ) : <WeatherSummaryCardEmpty />
             }
         </section>
     )

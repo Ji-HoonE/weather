@@ -1,5 +1,5 @@
 import type { WeatherItem } from "@/feature/weatherSummary/model/weather.type";
-import { SKY_DESCRIPTION, VILAGE_BASE_HOURS } from "@shared/constants/constants";
+import { BASE_HOURS, SKY_DESCRIPTION } from "@shared/constants/constants";
 
 /**
  * @description 날씨 유틸리티 클래스
@@ -62,18 +62,20 @@ export class WeatherUtil {
         return { nx: x, ny: y };
     }
     /**
-     * @description 현재 시간 기준으로 기상청 API에 사용할 기준 날짜/시간 계산
-     * @description 기상청 초단기예보는 특정 시간(2, 5, 8, 11, 14, 17, 20, 23시)에 발표되며,
-     * @description 각 발표 시간으로부터 10분 후부터 사용 가능
-     * @param now 기준 시간 (기본값: 현재 시간)
-     * @returns 기준 날짜/시간 정보 { baseDate, baseTime, today, currentFcstTime }
-     */
+    * @description 현재 시간 기준으로 기상청 API에 사용할 기준 날짜/시간 계산
+    * @description 기상청 단기예보는 특정 시간(02, 05, 08, 11, 14, 17, 20, 23시)에 발표되며,
+    * @description 각 발표 시간으로부터 10분 후부터 사용 가능
+    * @param now 기준 시간 (기본값: 현재 시간)
+    * @returns 기준 날짜/시간 정보 { baseDate, baseTime, today, currentFcstTime }
+    */
     static getBaseDateTimeForCurrentHour(now = new Date()) {
         const currentHour = now.getHours();
-        let baseHour: number;
         const baseDate = new Date(now);
+        const candidates = BASE_HOURS.filter(
+            (h) => h + 1 <= currentHour
+        );
+        let baseHour: number;
 
-        const candidates = VILAGE_BASE_HOURS.filter((h) => h < currentHour);
         if (candidates.length > 0) {
             baseHour = candidates[candidates.length - 1];
         } else {
@@ -81,18 +83,6 @@ export class WeatherUtil {
             baseDate.setDate(baseDate.getDate() - 1);
         }
 
-        const availableAt = new Date(baseDate);
-        availableAt.setHours(baseHour, 10, 0, 0);
-
-        if (now < availableAt) {
-            const idx = VILAGE_BASE_HOURS.indexOf(baseHour as (typeof VILAGE_BASE_HOURS)[number]);
-            if (idx > 0) {
-                baseHour = VILAGE_BASE_HOURS[idx - 1];
-            } else {
-                baseHour = 23;
-                baseDate.setDate(baseDate.getDate() - 1);
-            }
-        }
         return {
             baseDate: this.ymd(baseDate),
             baseTime: `${this.pad2(baseHour)}00`,

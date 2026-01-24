@@ -7,17 +7,22 @@ export const WeatherItemSchema = z.object({
     fcstTime: z.string(),
     fcstValue: z.string(),
 });
-
 /**
  * 기상청 초단기예보 API 응답 스키마
  */
 export const WeatherApiResponseSchema = z.object({
     response: z.object({
-        body: z.object({
-            items: z.object({
-                item: z.array(WeatherItemSchema),
-            }),
+        header: z.object({
+            resultCode: z.string(),
+            resultMsg: z.string(),
         }),
+        body: z
+            .object({
+                items: z.object({
+                    item: z.array(WeatherItemSchema),
+                }),
+            })
+            .optional(),
     }),
 });
 
