@@ -7,7 +7,6 @@ import { HiPencil } from "react-icons/hi";
 import useEditFavorite from "../hooks/useEditFavorite";
 import { useNavigate } from "react-router";
 import { WeatherUtil } from "@/shared/utils/weather.util";
-import { useWeatherAction } from "@/feature/weatherSummary/model/weatherStore";
 
 interface IWeatherInfo {
     currentTemp: number | null;
@@ -26,7 +25,6 @@ interface FavoriteCardContentProps {
  */
 const FavoriteCardContent = ({ favorite, weatherInfo }: FavoriteCardContentProps) => {
     const navigate = useNavigate();
-    const { setCoords } = useWeatherAction();
     const { isEditing, editedName, inputRef, handleEditClick, handleSave, handleKeyDown, setEditedName } = useEditFavorite(favorite);
     const { isFavorite, handleToggleFavorite } = useFavoritePlace({
         coords: favorite.coords,
@@ -34,10 +32,6 @@ const FavoriteCardContent = ({ favorite, weatherInfo }: FavoriteCardContentProps
     });
     /** 즐겨찾기 날씨 상세정보 페이지 이동 */
     const handleDetailClick = () => {
-        setCoords({
-            lat: favorite.coords.lat,
-            lon: favorite.coords.lon,
-        });
         navigate(`/detail?lat=${favorite.coords.lat}&lon=${favorite.coords.lon}`);
     };
 

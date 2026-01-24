@@ -11,7 +11,7 @@ export const Providers = ({ router, client }: ProvidersProps) => {
     return (
         <QueryClientProvider client={client}>
             <RouterProvider router={router} />
-            <ReactQueryDevtools />
+            {import.meta.env.DEV && <ReactQueryDevtools />}
         </QueryClientProvider>
     )
 }

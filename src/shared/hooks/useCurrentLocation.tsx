@@ -10,6 +10,9 @@ export const useCurrentLocation = () => {
     const { setCoords } = useWeatherAction();
     /** 현재 위치 조회 */
     const getLocation = useCallback(() => {
+        if (!navigator.geolocation) {
+            return;
+        }
         navigator.geolocation.getCurrentPosition(
             (position) => {
                 const coord = {
