@@ -2,15 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DistrictUtil } from "@shared/utils/district.util";
 import type { IDistrict } from "@shared/type/type";
 import { useWeatherAction } from "@feature/weatherSummary/model/weatherStore";
-import { useQueryClient } from "@tanstack/react-query";
-import { weatherKeys } from "@entities/weather/weather.queryKeys";
 
 /**
  * @description 위치 검색 인풋 커스텀 훅
  */
 
 const useLocationSearchInput = () => {
-    const queryClient = useQueryClient();
     /**  검색 인풋 Ref */
     const searchInputDivRef = useRef<HTMLDivElement>(null);
     /**  검색 쿼리 */
@@ -28,6 +25,12 @@ const useLocationSearchInput = () => {
         setIsDropdownOpen(value.trim().length > 0);
     };
 
+    /**  검색어 지우기 핸들러 */
+    const handleClearSearch = () => {
+        setSearchQuery("");
+        setIsDropdownOpen(false);
+    };
+
     /**  지역 선택 핸들러 */
     const handleSelectDistrict = (district: IDistrict) => {
         setSearchQuery(DistrictUtil.formatDistrictName(district));
@@ -35,7 +38,6 @@ const useLocationSearchInput = () => {
         const coordinate = DistrictUtil.getCoordinateByDistrict(district);
         if (coordinate) {
             setCoords(coordinate);
-            queryClient.invalidateQueries({ queryKey: weatherKeys.currentWeatherInfo(coordinate).queryKey });
         }
         else {
             setCoords({ lat: null, lon: null });
@@ -68,6 +70,7 @@ const useLocationSearchInput = () => {
         searchResults,
         handleInputChange,
         handleSelectDistrict,
+        handleClearSearch,
         setIsDropdownOpen,
     };
 };
