@@ -31,7 +31,12 @@ export default function Home() {
                 <LocationSearchBar />
                 <WeatherSummaryCard />
                 <FavoriteCard />
+                <footer className="mt-8 pt-6 border-t border-zinc-200">
+                    <p className="text-xs text-tertiary text-center">
+                        기상청에서 제공하는 단기예보((구)동네예보) 정보를 활용하였습니다.
+                    </p>
+                </footer>
             </div>
-        </main>
+        </main >
     );
 }
