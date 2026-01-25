@@ -30,7 +30,8 @@ export class WeatherUtil {
      */
     static getBaseDate(now = new Date()) {
         const hour = now.getHours();
-        if (hour < 2) {
+        const minute = now.getMinutes();
+        if (hour < 2 || (hour === 2 && minute < 10)) {
             const yesterday = new Date(now);
             yesterday.setDate(yesterday.getDate() - 1);
             return this.ymd(yesterday);

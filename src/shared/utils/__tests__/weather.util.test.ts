@@ -16,6 +16,61 @@ describe('WeatherUtil', () => {
       expect(WeatherUtil.pad2(99)).toBe('99')
     })
   })
+  describe('getBaseDate', () => {
+    it('2시 이전 시간은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T01:30:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240114')
+    })
+
+    it('2시 10분 이전 시간은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T02:05:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240114')
+    })
+
+    it('2시 10분 이후 시간은 오늘 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T02:10:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240115')
+    })
+
+    it('2시 이후 시간은 오늘 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T03:00:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240115')
+    })
+
+    it('자정(0시)은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T00:00:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240114')
+    })
+
+    it('1시 59분은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T01:59:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240114')
+    })
+
+    it('2시 정각은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T02:00:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240114')
+    })
+
+    it('2시 9분은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T02:09:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240114')
+    })
+
+    it('오후 시간은 오늘 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T14:30:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240115')
+    })
+  })
   describe('findNumber', () => {
     const mockItems: WeatherItem[] = [
       {

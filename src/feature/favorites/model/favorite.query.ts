@@ -11,9 +11,10 @@ import { useSuspenseQueries } from "@tanstack/react-query";
  * @param coordinate 위치 좌표 lat, lon
  */
 export const useGetFavoriteWeatherInfo = (favorite: IFavorite[]) => {
+    const baseDate = WeatherUtil.getBaseDate();
     return useSuspenseQueries({
         queries: favorite.map((f) => ({
-            queryKey: weatherKeys.byCoords(f.coords).queryKey,
+            queryKey: weatherKeys.byCoords(f.coords, baseDate).queryKey,
             queryFn: () => WeatherApi.getCurrentWeather(f.coords),
             staleTime: WEATHER_STALE_TIME,
             gcTime: GC_TIME,

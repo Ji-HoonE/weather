@@ -9,12 +9,13 @@ import type { ICoordinate } from "@shared/type/type";
 
 
 export const weatherKeys = createQueryKeys('weather', {
-    byCoords: (coords: ICoordinate) => {
+    byCoords: (coords: ICoordinate, baseDate: string) => {
         const { nx, ny } = DistrictUtil.convertToGrid(coords.lat, coords.lon);
         return {
             queryKey: [
                 nx ?? '',
                 ny ?? '',
+                baseDate,
             ],
         };
     },

@@ -4,18 +4,24 @@ import type { ICoordinate } from '@shared/type/type'
 
 describe('weatherKeys', () => {
   describe('byCoords', () => {
-    it('좌표를 nx, ny로 변환하여 쿼리 키를 생성해야 함', () => {
+    const baseDate = '20240115'
+
+    it('좌표와 baseDate를 쿼리 키로 생성해야 함', () => {
       const coords: ICoordinate = {
         lat: 37.5665,
         lon: 126.9780,
       }
 
-      const result = weatherKeys.byCoords(coords)
-      expect(result.queryKey.length).toBeGreaterThanOrEqual(2)
-      const nx = result.queryKey[result.queryKey.length - 2]
-      const ny = result.queryKey[result.queryKey.length - 1]
+      const result = weatherKeys.byCoords(coords, baseDate)
+      expect(result.queryKey).toHaveLength(5)
+      expect(result.queryKey[0]).toBe('weather')
+      expect(result.queryKey[1]).toBe('byCoords')
+      const nx = result.queryKey[2]
+      const ny = result.queryKey[3]
+      const date = result.queryKey[4]
       expect(nx).toBeTypeOf('number')
       expect(ny).toBeTypeOf('number')
+      expect(date).toBe(baseDate)
     })
 
     it('null 좌표는 빈 문자열로 쿼리 키를 생성해야 함', () => {
@@ -24,11 +30,16 @@ describe('weatherKeys', () => {
         lon: null,
       }
 
-      const result = weatherKeys.byCoords(coords)
-      const nx = result.queryKey[result.queryKey.length - 2]
-      const ny = result.queryKey[result.queryKey.length - 1]
+      const result = weatherKeys.byCoords(coords, baseDate)
+      expect(result.queryKey).toHaveLength(5)
+      expect(result.queryKey[0]).toBe('weather')
+      expect(result.queryKey[1]).toBe('byCoords')
+      const nx = result.queryKey[2]
+      const ny = result.queryKey[3]
+      const date = result.queryKey[4]
       expect(nx).toBe('')
       expect(ny).toBe('')
+      expect(date).toBe(baseDate)
     })
 
     it('일부 null 좌표도 처리해야 함', () => {
@@ -41,21 +52,20 @@ describe('weatherKeys', () => {
         lon: 126.9780,
       }
 
-      const result1 = weatherKeys.byCoords(coords1)
-      const result2 = weatherKeys.byCoords(coords2)
+      const result1 = weatherKeys.byCoords(coords1, baseDate)
+      const result2 = weatherKeys.byCoords(coords2, baseDate)
 
-      const nx1 = result1.queryKey[result1.queryKey.length - 2]
-      const ny1 = result1.queryKey[result1.queryKey.length - 1]
-      const nx2 = result2.queryKey[result2.queryKey.length - 2]
-      const ny2 = result2.queryKey[result2.queryKey.length - 1]
-
-      expect(nx1).toBe('')
-      expect(ny1).toBe('')
-      expect(nx2).toBe('')
-      expect(ny2).toBe('')
+      // convertToGrid는 lat 또는 lon이 null이면 { nx: null, ny: null }을 반환하므로
+      // 둘 다 빈 문자열이 됩니다
+      expect(result1.queryKey[2]).toBe('')
+      expect(result1.queryKey[3]).toBe('')
+      expect(result1.queryKey[4]).toBe(baseDate)
+      expect(result2.queryKey[2]).toBe('')
+      expect(result2.queryKey[3]).toBe('')
+      expect(result2.queryKey[4]).toBe(baseDate)
     })
 
-    it('같은 격자 내 좌표는 같은 쿼리 키를 생성해야 함', () => {
+    it('같은 격자 내 좌표와 같은 baseDate는 같은 쿼리 키를 생성해야 함', () => {
       const coords1: ICoordinate = {
         lat: 37.5665,
         lon: 126.9780,
@@ -65,8 +75,8 @@ describe('weatherKeys', () => {
         lon: 126.9781,
       }
 
-      const result1 = weatherKeys.byCoords(coords1)
-      const result2 = weatherKeys.byCoords(coords2)
+      const result1 = weatherKeys.byCoords(coords1, baseDate)
+      const result2 = weatherKeys.byCoords(coords2, baseDate)
 
       expect(result1.queryKey).toEqual(result2.queryKey)
     })
@@ -81,10 +91,25 @@ describe('weatherKeys', () => {
         lon: 129.0756,
       }
 
-      const result1 = weatherKeys.byCoords(coords1)
-      const result2 = weatherKeys.byCoords(coords2)
+      const result1 = weatherKeys.byCoords(coords1, baseDate)
+      const result2 = weatherKeys.byCoords(coords2, baseDate)
 
       expect(result1.queryKey).not.toEqual(result2.queryKey)
+    })
+
+    it('다른 baseDate는 다른 쿼리 키를 생성해야 함', () => {
+      const coords: ICoordinate = {
+        lat: 37.5665,
+        lon: 126.9780,
+      }
+
+      const result1 = weatherKeys.byCoords(coords, '20240115')
+      const result2 = weatherKeys.byCoords(coords, '20240116')
+
+      expect(result1.queryKey).not.toEqual(result2.queryKey)
+      expect(result1.queryKey[2]).toBe(result2.queryKey[2])
+      expect(result1.queryKey[3]).toBe(result2.queryKey[3])
+      expect(result1.queryKey[4]).not.toBe(result2.queryKey[4])
     })
   })
 })

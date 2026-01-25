@@ -12,8 +12,9 @@ import type { WeatherApiResponse } from "@feature/weatherSummary/model/weather.t
  */
 
 export const useGetCurrentWeatherInfo = (coordinate: ICoordinate) => {
+    const baseDate = WeatherUtil.getBaseDate();
     return useSuspenseQuery({
-        queryKey: weatherKeys.byCoords(coordinate).queryKey,
+        queryKey: weatherKeys.byCoords(coordinate, baseDate).queryKey,
         queryFn: () => WeatherApi.getCurrentWeather(coordinate),
         staleTime: WEATHER_STALE_TIME,
         gcTime: GC_TIME,
