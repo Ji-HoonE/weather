@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import WeatherSummaryCardContent from "@feature/weatherSummary/ui/WeatherSummaryCardContent";
 import { useWeatherStore } from "@feature/weatherSummary/model/weatherStore";
 import WeatherSummaryCardSkeleton from "@feature/weatherSummary/ui/WeatherSummaryCardSkeleton";
-import WeatherSummaryCardEmpty from "./WeatherSummaryCardEmpty";
+import WeatherSummaryCardEmpty from "@feature/weatherSummary/ui/WeatherSummaryCardEmpty";
 
 
 

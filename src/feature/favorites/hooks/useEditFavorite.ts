@@ -1,6 +1,6 @@
 import type { IFavorite } from "@/shared/type/type";
 import { useEffect, useRef, useState } from "react";
-import { useFavoriteAction } from "../model/favoriteStore";
+import { useFavoriteAction } from "@feature/favorites/model/favoriteStore";
 
 /**
  * @description 즐겨찾기 수정 커스텀 훅

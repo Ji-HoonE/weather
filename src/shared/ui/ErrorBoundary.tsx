@@ -2,7 +2,7 @@ import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 import { ZodError } from "zod";
-import { WEATHER_API_ERROR_MESSAGE } from "../constants/constants";
+import { WEATHER_API_ERROR_MESSAGE } from "@shared/constants/constants";
 import { HiExclamationCircle } from "react-icons/hi";
 
 /**

@@ -1,5 +1,5 @@
 import type { WeatherItem } from "@/feature/weatherSummary/model/weather.type";
-import { BASE_HOURS, SKY_DESCRIPTION } from "@shared/constants/constants";
+import { SKY_DESCRIPTION } from "@shared/constants/constants";
 
 /**
  * @description 날씨 유틸리티 클래스
@@ -22,74 +22,22 @@ export class WeatherUtil {
         return String(n).padStart(2, "0");
     }
     /**
-     * @description 위경도 좌표를 기상청 격자 좌표(nx, ny)로 변환
-     * @param lat 위도
-     * @param lon 경도
-     * @returns 격자 좌표 { nx, ny } 또는 { nx: null, ny: null }
+     * @description 기상청 API 조회를 위한 기준 날짜 계산
+     * @description 새벽 2시 이전(0시~1시)에는 전날 날짜를 기준으로 사용
+     * @description 기상청 단기예보는 02시에 발표되므로, 2시 이전에는 전날 데이터를 조회해야 함
+     * @param now 기준 시간 (기본값: 현재 시간)
+     * @returns YYYYMMDD 형식의 기준 날짜 문자열
      */
-    static convertToGrid(lat: number | null, lon: number | null) {
-        if (lat === null || lon === null) {
-            return { nx: null, ny: null };
+    static getBaseDate(now = new Date()) {
+        const hour = now.getHours();
+        if (hour < 2) {
+            const yesterday = new Date(now);
+            yesterday.setDate(yesterday.getDate() - 1);
+            return this.ymd(yesterday);
         }
-        const RE = 6371.00877;
-        const GRID = 5.0;
-        const SLAT1 = 30.0;
-        const SLAT2 = 60.0;
-        const OLON = 126.0;
-        const OLAT = 38.0;
-        const XO = 43;
-        const YO = 136;
-        const DEGRAD = Math.PI / 180.0;
-        const re = RE / GRID;
-        const slat1 = SLAT1 * DEGRAD;
-        const slat2 = SLAT2 * DEGRAD;
-        const olon = OLON * DEGRAD;
-        const olat = OLAT * DEGRAD;
-        let sn = Math.tan(Math.PI * 0.25 + slat2 * 0.5) / Math.tan(Math.PI * 0.25 + slat1 * 0.5);
-        sn = Math.log(Math.cos(slat1) / Math.cos(slat2)) / Math.log(sn);
-        let sf = Math.tan(Math.PI * 0.25 + slat1 * 0.5);
-        sf = (Math.pow(sf, sn) * Math.cos(slat1)) / sn;
-        let ro = Math.tan(Math.PI * 0.25 + olat * 0.5);
-        ro = (re * sf) / Math.pow(ro, sn);
-        let ra = Math.tan(Math.PI * 0.25 + (lat * DEGRAD) * 0.5);
-        ra = (re * sf) / Math.pow(ra, sn);
-        let theta = lon * DEGRAD - olon;
-        if (theta > Math.PI) theta -= 2.0 * Math.PI;
-        if (theta < -Math.PI) theta += 2.0 * Math.PI;
-        theta *= sn;
-        const x = Math.floor(ra * Math.sin(theta) + XO + 0.5);
-        const y = Math.floor(ro - ra * Math.cos(theta) + YO + 0.5);
-        return { nx: x, ny: y };
+        return this.ymd(now);
     }
-    /**
-    * @description 현재 시간 기준으로 기상청 API에 사용할 기준 날짜/시간 계산
-    * @description 기상청 단기예보는 특정 시간(02, 05, 08, 11, 14, 17, 20, 23시)에 발표되며,
-    * @description 각 발표 시간으로부터 10분 후부터 사용 가능
-    * @param now 기준 시간 (기본값: 현재 시간)
-    * @returns 기준 날짜/시간 정보 { baseDate, baseTime, today, currentFcstTime }
-    */
-    static getBaseDateTimeForCurrentHour(now = new Date()) {
-        const currentHour = now.getHours();
-        const baseDate = new Date(now);
-        const candidates = BASE_HOURS.filter(
-            (h) => h + 1 <= currentHour
-        );
-        let baseHour: number;
 
-        if (candidates.length > 0) {
-            baseHour = candidates[candidates.length - 1];
-        } else {
-            baseHour = 23;
-            baseDate.setDate(baseDate.getDate() - 1);
-        }
-
-        return {
-            baseDate: this.ymd(baseDate),
-            baseTime: `${this.pad2(baseHour)}00`,
-            today: this.ymd(now),
-            currentFcstTime: `${this.pad2(currentHour)}00`,
-        };
-    }
     /**
      * @description 특정 카테고리의 숫자 값 조회
      * @param items 날씨 아이템 배열
@@ -146,5 +94,79 @@ export class WeatherUtil {
         } else {
             return "text-temp-very-hot";
         }
+    }
+
+    /**
+     * @description 오늘 날짜를 YYYYMMDD 형식으로 포맷팅
+     * @param now Date 객체 (기본값: 현재 시간)
+     * @returns YYYYMMDD 형식 문자열
+     */
+    static formatTodayDate(now = new Date()) {
+        return this.ymd(now);
+    }
+
+    /**
+     * @description 현재 예보 시간을 HHMM 형식으로 포맷팅
+     * @param now Date 객체 (기본값: 현재 시간)
+     * @returns HHMM 형식 문자열
+     */
+    static formatCurrentFcstTime(now = new Date()) {
+        return `${this.pad2(now.getHours())}00`;
+    }
+
+    /**
+     * @description 오늘의 최저/최고 온도 계산
+     * @param items 날씨 아이템 배열
+     * @param today 오늘 날짜 (YYYYMMDD 형식)
+     * @param fallbackTemp 기본값으로 사용할 온도
+     * @returns { tempMin, tempMax }
+     */
+    static getTodayTempRange(items: WeatherItem[], today: string, fallbackTemp: number | null) {
+        const tempMinValues = this.getTodayTempValues(items, "TMN", today);
+        const tempMaxValues = this.getTodayTempValues(items, "TMX", today);
+        return {
+            tempMin: tempMinValues.length ? Math.min(...tempMinValues) : fallbackTemp,
+            tempMax: tempMaxValues.length ? Math.max(...tempMaxValues) : fallbackTemp,
+        };
+    }
+
+    /**
+     * @description 현재 시간의 하늘 상태 조회
+     * @param items 날씨 아이템 배열
+     * @param today 오늘 날짜 (YYYYMMDD 형식)
+     * @param fcstTime 예보 시간 (HHMM 형식)
+     * @returns 하늘 상태 설명
+     */
+    static getCurrentSky(items: WeatherItem[], today: string, fcstTime: string) {
+        const skyItem = items.find(
+            (x) => x.category === "SKY" && x.fcstDate === today && x.fcstTime === fcstTime
+        );
+        return this.getSkyDescription(skyItem?.fcstValue);
+    }
+
+    /**
+     * @description 시간대별 날씨 데이터 생성
+     * @param items 날씨 아이템 배열
+     * @returns 시간대별 날씨 데이터 배열
+     */
+    static createHourlyData(items: WeatherItem[]) {
+        return items
+            .filter((x) => x.category === "TMP")
+            .sort((a, b) => {
+                const dateCompare = a.fcstDate.localeCompare(b.fcstDate);
+                return dateCompare !== 0 ? dateCompare : a.fcstTime.localeCompare(b.fcstTime);
+            })
+            .map((x) => {
+                const skyItem = items.find(
+                    (item) => item.category === "SKY" && item.fcstDate === x.fcstDate && item.fcstTime === x.fcstTime
+                );
+                return {
+                    date: `${x.fcstDate.slice(4, 6)}/${x.fcstDate.slice(6, 8)}`,
+                    time: `${String(x.fcstTime ?? "").slice(0, 2)}:00`,
+                    temp: Number(x.fcstValue),
+                    description: this.getSkyDescription(skyItem?.fcstValue),
+                };
+            })
+            .filter((x) => Number.isFinite(x.temp));
     }
 }

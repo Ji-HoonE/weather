@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { useGetCurrentWeatherInfo } from "../model/weather.query";
+import { useGetCurrentWeatherInfo } from "@feature/weatherSummary/model/weather.query";
 import { DistrictUtil } from "@/shared/utils/district.util";
 import { WeatherUtil } from "@/shared/utils/weather.util";
-import WeatherSummaryCardEmpty from "./WeatherSummaryCardEmpty";
+import WeatherSummaryCardEmpty from "@feature/weatherSummary/ui/WeatherSummaryCardEmpty";
 import { useSearchParams } from "react-router";
 import type { ICoordinate } from "@/shared/type/type";
 

@@ -1,6 +1,6 @@
 import { DistrictUtil } from "@shared/utils/district.util";
 import { HiX } from "react-icons/hi";
-import useLocationSearchInput from "../hooks/useLocationSearchInput";
+import useLocationSearchInput from "@feature/location/hooks/useLocationSearchInput";
 
 /**
  * @description 위치 검색 바 컴포넌트

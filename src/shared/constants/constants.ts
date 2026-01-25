@@ -1,6 +1,9 @@
 
 /** 기상청 초단기예보 API 최대 행 수 */
-export const WEATHER_API_NUMOFROWS = 108;
+export const WEATHER_API_NUMOFROWS = 302;
+
+/** TMN / TMP 최저 최고 기온을 조회하기 위한 기준 시간 */
+export const WEATHER_API_BASE_TIME = "0200";
 
 /** 기상청 초단기예보 API 하늘 상태 코드 */
 export const SKY_CODE = {
@@ -22,10 +25,10 @@ export const SKY_DESCRIPTION: Record<string, string> = {
 export const BASE_HOURS = [2, 5, 8, 11, 14, 17, 20, 23] as const;
 
 /** 날씨 데이터 캐시 유지 시간 */
-export const WEATHER_STALE_TIME = 3 * 60 * 60 * 1000;
+export const WEATHER_STALE_TIME = 24 * 60 * 60 * 1000;
 
 /** 날씨 데이터 캐시 삭제 시간 */
-export const GC_TIME = 6 * 60 * 60 * 1000;
+export const GC_TIME = 48 * 60 * 60 * 1000;
 
 
 /** 기상청 API 응답 코드 */

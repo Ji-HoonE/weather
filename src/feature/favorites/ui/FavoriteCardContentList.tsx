@@ -1,5 +1,5 @@
 import type { IFavorite } from "@/shared/type/type";
-import { useGetFavoriteWeatherInfo } from "../model/favorite.query";
+import { useGetFavoriteWeatherInfo } from "@feature/favorites/model/favorite.query";
 import FavoriteCardContent from "./FavoriteCardContent";
 
 const FavoriteCardContentList = ({ favorites }: { favorites: IFavorite[] }) => {

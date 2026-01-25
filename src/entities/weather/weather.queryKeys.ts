@@ -1,4 +1,4 @@
-import { WeatherUtil } from "@/shared/utils/weather.util";
+import { DistrictUtil } from "@/shared/utils/district.util";
 import { createQueryKeys } from "@lukemorales/query-key-factory";
 import type { ICoordinate } from "@shared/type/type";
 
@@ -10,7 +10,7 @@ import type { ICoordinate } from "@shared/type/type";
 
 export const weatherKeys = createQueryKeys('weather', {
     byCoords: (coords: ICoordinate) => {
-        const { nx, ny } = WeatherUtil.convertToGrid(coords.lat, coords.lon);
+        const { nx, ny } = DistrictUtil.convertToGrid(coords.lat, coords.lon);
         return {
             queryKey: [
                 nx ?? '',

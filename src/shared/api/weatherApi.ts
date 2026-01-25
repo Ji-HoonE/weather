@@ -1,8 +1,9 @@
 import { ApiHelper } from "./api.base";
 import { WeatherUtil } from "@shared/utils/weather.util";
 import type { ICoordinate } from "@shared/type/type";
-import { WEATHER_API_NUMOFROWS, WEATHER_API_RESULT_CODE } from "@shared/constants/constants";
+import { WEATHER_API_BASE_TIME, WEATHER_API_NUMOFROWS, WEATHER_API_RESULT_CODE } from "@shared/constants/constants";
 import { WeatherApiResponseSchema, type WeatherApiResponse } from "@feature/weatherSummary/model/weather.type";
+import { DistrictUtil } from "@shared/utils/district.util";
 export const WeatherApi = {
     /**
      * @param coordinate 격자 좌표 정보 (nx, ny)
@@ -12,17 +13,16 @@ export const WeatherApi = {
         coordinate: ICoordinate
     ): Promise<WeatherApiResponse> => {
 
-        const { baseDate, baseTime } =
-            WeatherUtil.getBaseDateTimeForCurrentHour(new Date());
+        const baseDate = WeatherUtil.getBaseDate();
 
-        const { nx, ny } = WeatherUtil.convertToGrid(
+        const { nx, ny } = DistrictUtil.convertToGrid(
             coordinate.lat,
             coordinate.lon
         );
         const res = await ApiHelper.get<WeatherApiResponse>(
             `/getVilageFcst?serviceKey=${encodeURIComponent(import.meta.env.VITE_API_KEY)}` +
             `&pageNo=1&numOfRows=${WEATHER_API_NUMOFROWS}&dataType=JSON` +
-            `&base_date=${baseDate}&base_time=${baseTime}&nx=${nx}&ny=${ny}`
+            `&base_date=${baseDate}&base_time=${WEATHER_API_BASE_TIME}&nx=${nx}&ny=${ny}`
         );
 
         /** 기상청 API 응답 데이터 런타임 검증 */

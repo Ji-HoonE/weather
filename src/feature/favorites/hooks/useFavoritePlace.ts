@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useFavoriteAction, useFavoriteStore } from "../model/favoriteStore";
+import { useFavoriteAction, useFavoriteStore } from "@feature/favorites/model/favoriteStore";
 import type { ICoordinate } from "@shared/type/type";
 import { DistrictUtil } from "@/shared/utils/district.util";
 

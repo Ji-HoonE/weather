@@ -1,10 +1,10 @@
 import type { IFavorite } from "@shared/type/type";
 
-import useFavoritePlace from "../hooks/useFavoritePlace";
+import useFavoritePlace from "@feature/favorites/hooks/useFavoritePlace";
 import { FaStar } from "react-icons/fa";
 import { HiArrowRight } from "react-icons/hi";
 import { HiPencil } from "react-icons/hi";
-import useEditFavorite from "../hooks/useEditFavorite";
+import useEditFavorite from "@feature/favorites/hooks/useEditFavorite";
 import { useNavigate } from "react-router";
 import { WeatherUtil } from "@/shared/utils/weather.util";
 
@@ -13,7 +13,6 @@ interface IWeatherInfo {
     currentSky: string | null;
     tempMax: number | null;
     tempMin: number | null;
-    id: string | null;
 }
 
 interface FavoriteCardContentProps {

@@ -1,5 +1,5 @@
-import { useWeatherStore } from "../model/weatherStore";
-import { useGetCurrentWeatherInfo } from "../model/weather.query";
+import { useWeatherStore } from "@feature/weatherSummary/model/weatherStore";
+import { useGetCurrentWeatherInfo } from "@feature/weatherSummary/model/weather.query";
 import { DistrictUtil } from "@shared/utils/district.util";
 import { useMemo } from "react";
 import { FaStar } from "react-icons/fa";

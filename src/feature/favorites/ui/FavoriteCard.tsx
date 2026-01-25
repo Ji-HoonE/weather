@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { useFavoriteStore } from "../model/favoriteStore";
-import FavoriteCardContentSkeleton from "./FavoriteCardContentSkeleton";
-import FavoriteCardContentList from "./FavoriteCardContentList";
+import { useFavoriteStore } from "@feature/favorites/model/favoriteStore";
+import FavoriteCardContentSkeleton from "@feature/favorites/ui/FavoriteCardContentSkeleton";
+import FavoriteCardContentList from "@feature/favorites/ui/FavoriteCardContentList";
 
 /**
  * @description 즐겨찾기 카드
