@@ -175,6 +175,30 @@ describe('DistrictUtil', () => {
       expect(result?.lon).toBeTypeOf('number')
     })
 
+    it('2단계 지역 정보로 좌표를 찾아야 함', () => {
+      const district: IDistrict = {
+        fullName: '서울특별시-종로구',
+        parts: ['서울특별시', '종로구'],
+        level: 2,
+      }
+      const result = DistrictUtil.getCoordinateByDistrict(district)
+      expect(result).not.toBeNull()
+      expect(result?.lat).toBeTypeOf('number')
+      expect(result?.lon).toBeTypeOf('number')
+    })
+
+    it('1단계 지역 정보로 좌표를 찾아야 함', () => {
+      const district: IDistrict = {
+        fullName: '서울특별시',
+        parts: ['서울특별시'],
+        level: 1,
+      }
+      const result = DistrictUtil.getCoordinateByDistrict(district)
+      expect(result).not.toBeNull()
+      expect(result?.lat).toBeTypeOf('number')
+      expect(result?.lon).toBeTypeOf('number')
+    })
+
     it('존재하지 않는 지역은 null을 반환해야 함', () => {
       const district: IDistrict = {
         fullName: '존재하지않는-지역-이름',
@@ -205,6 +229,28 @@ describe('DistrictUtil', () => {
         fullName: '서울특별시-종로구-청운효자동',
         parts: ['서울특별시', '종로구', '청운효자동'],
         level: 3,
+      }
+      const result = DistrictUtil.getDistrictCodeByDistrict(district)
+      expect(result).not.toBeNull()
+      expect(typeof result).toBe('string')
+    })
+
+    it('2단계 지역 정보로 행정구역 코드를 찾아야 함', () => {
+      const district: IDistrict = {
+        fullName: '서울특별시-종로구',
+        parts: ['서울특별시', '종로구'],
+        level: 2,
+      }
+      const result = DistrictUtil.getDistrictCodeByDistrict(district)
+      expect(result).not.toBeNull()
+      expect(typeof result).toBe('string')
+    })
+
+    it('1단계 지역 정보로 행정구역 코드를 찾아야 함', () => {
+      const district: IDistrict = {
+        fullName: '서울특별시',
+        parts: ['서울특별시'],
+        level: 1,
       }
       const result = DistrictUtil.getDistrictCodeByDistrict(district)
       expect(result).not.toBeNull()

@@ -17,28 +17,10 @@ describe('WeatherUtil', () => {
     })
   })
   describe('getBaseDate', () => {
-    it('2시 이전 시간은 전날 날짜를 반환해야 함', () => {
-      const date = new Date('2024-01-15T01:30:00')
+    it('3시 미만(0시~2시) 시간은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T02:30:00')
       const result = WeatherUtil.getBaseDate(date)
       expect(result).toBe('20240114')
-    })
-
-    it('2시 10분 이전 시간은 전날 날짜를 반환해야 함', () => {
-      const date = new Date('2024-01-15T02:05:00')
-      const result = WeatherUtil.getBaseDate(date)
-      expect(result).toBe('20240114')
-    })
-
-    it('2시 10분 이후 시간은 오늘 날짜를 반환해야 함', () => {
-      const date = new Date('2024-01-15T02:10:00')
-      const result = WeatherUtil.getBaseDate(date)
-      expect(result).toBe('20240115')
-    })
-
-    it('2시 이후 시간은 오늘 날짜를 반환해야 함', () => {
-      const date = new Date('2024-01-15T03:00:00')
-      const result = WeatherUtil.getBaseDate(date)
-      expect(result).toBe('20240115')
     })
 
     it('자정(0시)은 전날 날짜를 반환해야 함', () => {
@@ -47,22 +29,34 @@ describe('WeatherUtil', () => {
       expect(result).toBe('20240114')
     })
 
-    it('1시 59분은 전날 날짜를 반환해야 함', () => {
-      const date = new Date('2024-01-15T01:59:00')
+    it('1시는 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T01:00:00')
       const result = WeatherUtil.getBaseDate(date)
       expect(result).toBe('20240114')
     })
 
-    it('2시 정각은 전날 날짜를 반환해야 함', () => {
+    it('2시는 전날 날짜를 반환해야 함', () => {
       const date = new Date('2024-01-15T02:00:00')
       const result = WeatherUtil.getBaseDate(date)
       expect(result).toBe('20240114')
     })
 
-    it('2시 9분은 전날 날짜를 반환해야 함', () => {
-      const date = new Date('2024-01-15T02:09:00')
+    it('2시 59분은 전날 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T02:59:00')
       const result = WeatherUtil.getBaseDate(date)
       expect(result).toBe('20240114')
+    })
+
+    it('3시 이상(3시~23시) 시간은 오늘 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T03:00:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240115')
+    })
+
+    it('3시 정각은 오늘 날짜를 반환해야 함', () => {
+      const date = new Date('2024-01-15T03:00:00')
+      const result = WeatherUtil.getBaseDate(date)
+      expect(result).toBe('20240115')
     })
 
     it('오후 시간은 오늘 날짜를 반환해야 함', () => {
@@ -378,30 +372,35 @@ describe('WeatherUtil', () => {
       },
     ]
 
-    it('현재 시간 이후의 데이터만 필터링해야 함', () => {
-      const today = '20240115'
-      const currentFcstTime = '1400'
-      const result = WeatherUtil.createHourlyData(mockItems, today, currentFcstTime)
-      expect(result).toHaveLength(4)
+    it('모든 시간대별 날씨 데이터를 생성해야 함', () => {
+      const result = WeatherUtil.createHourlyData(mockItems)
+      // 모든 TMP 데이터가 포함되어야 함 (5개)
+      expect(result).toHaveLength(5)
       expect(result[0]).toEqual({
+        date: '01/15',
+        time: '13:00',
+        temp: 14,
+        description: '알 수 없음',
+      })
+      expect(result[1]).toEqual({
         date: '01/15',
         time: '14:00',
         temp: 15,
         description: '맑음',
       })
-      expect(result[1]).toEqual({
+      expect(result[2]).toEqual({
         date: '01/15',
         time: '15:00',
         temp: 16,
         description: '구름 많음',
       })
-      expect(result[2]).toEqual({
+      expect(result[3]).toEqual({
         date: '01/15',
         time: '16:00',
         temp: 17,
         description: '구름 조금',
       })
-      expect(result[3]).toEqual({
+      expect(result[4]).toEqual({
         date: '01/16',
         time: '03:00',
         temp: 18,
@@ -409,20 +408,12 @@ describe('WeatherUtil', () => {
       })
     })
 
-    it('현재 시간 이전 데이터는 필터링되어야 함', () => {
-      const today = '20240115'
-      const currentFcstTime = '1400'
-      const result = WeatherUtil.createHourlyData(mockItems, today, currentFcstTime)
-      expect(result.find((x) => x.time === '13:00')).toBeUndefined()
-    })
-
-    it('다른 날짜의 데이터도 포함되어야 함', () => {
-      const today = '20240115'
-      const currentFcstTime = '1600'
-      const result = WeatherUtil.createHourlyData(mockItems, today, currentFcstTime)
-      expect(result).toHaveLength(2)
-      expect(result[0].time).toBe('16:00')
-      expect(result[1].date).toBe('01/16')
+    it('날짜와 시간 순서로 정렬되어야 함', () => {
+      const result = WeatherUtil.createHourlyData(mockItems)
+      expect(result[0].date).toBe('01/15')
+      expect(result[0].time).toBe('13:00')
+      expect(result[result.length - 1].date).toBe('01/16')
+      expect(result[result.length - 1].time).toBe('03:00')
     })
 
     it('유효하지 않은 온도 값은 필터링해야 함', () => {
@@ -440,7 +431,7 @@ describe('WeatherUtil', () => {
           fcstValue: '16',
         },
       ]
-      const result = WeatherUtil.createHourlyData(invalidItems, '20240115', '1400')
+      const result = WeatherUtil.createHourlyData(invalidItems)
       expect(result).toHaveLength(1)
       expect(result[0].temp).toBe(16)
     })
@@ -454,7 +445,7 @@ describe('WeatherUtil', () => {
           fcstValue: '15',
         },
       ]
-      const result = WeatherUtil.createHourlyData(itemsWithoutSky, '20240115', '1400')
+      const result = WeatherUtil.createHourlyData(itemsWithoutSky)
       expect(result[0].description).toBe('알 수 없음')
     })
   })
