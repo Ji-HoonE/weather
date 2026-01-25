@@ -145,13 +145,25 @@ export class WeatherUtil {
     }
 
     /**
-     * @description 시간대별 날씨 데이터 생성
-     * @param items 날씨 아이템 배열
-     * @returns 시간대별 날씨 데이터 배열
-     */
-    static createHourlyData(items: WeatherItem[]) {
+    * @description 시간대별 날씨 데이터 생성 (현재 시간 이후만)
+    * @param items 날씨 아이템 배열
+    * @param today 오늘 날짜 (YYYYMMDD 형식)
+    * @param currentFcstTime 현재 예보 시간 (HHMM 형식)
+    * @returns 시간대별 날씨 데이터 배열
+    */
+    static createHourlyData(items: WeatherItem[], today: string, currentFcstTime: string) {
+        const currentDate = parseInt(today);
+        const currentTime = parseInt(currentFcstTime);
+
         return items
-            .filter((x) => x.category === "TMP")
+            .filter((x) => {
+                if (x.category !== "TMP") return false;
+                const itemDate = parseInt(x.fcstDate);
+                const itemTime = parseInt(x.fcstTime);
+                if (itemDate > currentDate) return true;
+                if (itemDate === currentDate && itemTime >= currentTime) return true;
+                return false;
+            })
             .sort((a, b) => {
                 const dateCompare = a.fcstDate.localeCompare(b.fcstDate);
                 return dateCompare !== 0 ? dateCompare : a.fcstTime.localeCompare(b.fcstTime);

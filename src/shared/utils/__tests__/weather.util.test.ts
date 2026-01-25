@@ -276,6 +276,12 @@ describe('WeatherUtil', () => {
       {
         category: 'TMP',
         fcstDate: '20240115',
+        fcstTime: '1300',
+        fcstValue: '14',
+      },
+      {
+        category: 'TMP',
+        fcstDate: '20240115',
         fcstTime: '1400',
         fcstValue: '15',
       },
@@ -292,6 +298,12 @@ describe('WeatherUtil', () => {
         fcstValue: '17',
       },
       {
+        category: 'TMP',
+        fcstDate: '20240116',
+        fcstTime: '0300',
+        fcstValue: '18',
+      },
+      {
         category: 'SKY',
         fcstDate: '20240115',
         fcstTime: '1400',
@@ -303,11 +315,19 @@ describe('WeatherUtil', () => {
         fcstTime: '1500',
         fcstValue: '3',
       },
+      {
+        category: 'SKY',
+        fcstDate: '20240115',
+        fcstTime: '1600',
+        fcstValue: '2',
+      },
     ]
 
-    it('시간대별 날씨 데이터를 생성해야 함', () => {
-      const result = WeatherUtil.createHourlyData(mockItems)
-      expect(result).toHaveLength(3)
+    it('현재 시간 이후의 데이터만 필터링해야 함', () => {
+      const today = '20240115'
+      const currentFcstTime = '1400'
+      const result = WeatherUtil.createHourlyData(mockItems, today, currentFcstTime)
+      expect(result).toHaveLength(4)
       expect(result[0]).toEqual({
         date: '01/15',
         time: '14:00',
@@ -320,6 +340,34 @@ describe('WeatherUtil', () => {
         temp: 16,
         description: '구름 많음',
       })
+      expect(result[2]).toEqual({
+        date: '01/15',
+        time: '16:00',
+        temp: 17,
+        description: '구름 조금',
+      })
+      expect(result[3]).toEqual({
+        date: '01/16',
+        time: '03:00',
+        temp: 18,
+        description: '알 수 없음',
+      })
+    })
+
+    it('현재 시간 이전 데이터는 필터링되어야 함', () => {
+      const today = '20240115'
+      const currentFcstTime = '1400'
+      const result = WeatherUtil.createHourlyData(mockItems, today, currentFcstTime)
+      expect(result.find((x) => x.time === '13:00')).toBeUndefined()
+    })
+
+    it('다른 날짜의 데이터도 포함되어야 함', () => {
+      const today = '20240115'
+      const currentFcstTime = '1600'
+      const result = WeatherUtil.createHourlyData(mockItems, today, currentFcstTime)
+      expect(result).toHaveLength(2)
+      expect(result[0].time).toBe('16:00')
+      expect(result[1].date).toBe('01/16')
     })
 
     it('유효하지 않은 온도 값은 필터링해야 함', () => {
@@ -337,7 +385,7 @@ describe('WeatherUtil', () => {
           fcstValue: '16',
         },
       ]
-      const result = WeatherUtil.createHourlyData(invalidItems)
+      const result = WeatherUtil.createHourlyData(invalidItems, '20240115', '1400')
       expect(result).toHaveLength(1)
       expect(result[0].temp).toBe(16)
     })
@@ -351,7 +399,7 @@ describe('WeatherUtil', () => {
           fcstValue: '15',
         },
       ]
-      const result = WeatherUtil.createHourlyData(itemsWithoutSky)
+      const result = WeatherUtil.createHourlyData(itemsWithoutSky, '20240115', '1400')
       expect(result[0].description).toBe('알 수 없음')
     })
   })

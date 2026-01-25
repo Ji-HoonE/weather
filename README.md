@@ -217,7 +217,7 @@ export const useGetCurrentWeatherInfo = (coordinate: ICoordinate) => {
       const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
       const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
       const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
-      const hourly = WeatherUtil.createHourlyData(items);
+      const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
       return {
         currentTemp,
         currentSky,
@@ -256,7 +256,7 @@ export const useGetFavoriteWeatherInfo = (favorites: IFavorite[]) => {
         const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
         const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
         const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
-        const hourly = WeatherUtil.createHourlyData(items);
+        const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
 
         return {
           currentTemp,
