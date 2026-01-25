@@ -37,7 +37,7 @@ const FavoriteCardContent = ({ favorite, weatherInfo }: FavoriteCardContentProps
 
     return (
         <article
-            className="relative w-full rounded-2xl border border-gray-200 bg-white p-3 shadow-sm"
+            className="relative w-full card-sm rounded-2xl"
         >
             <button
                 onClick={handleToggleFavorite}

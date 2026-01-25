@@ -4,7 +4,7 @@
 const WeatherSummaryCardSkeleton = () => {
     return (
         <article
-            className="relative flex-1 animate-pulse card"
+            className="card animate-pulse"
             aria-label="현재 위치 날씨 불러오는 중"
         >
             <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-2 mt-5">

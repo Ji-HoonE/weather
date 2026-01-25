@@ -4,7 +4,7 @@
 const WeatherSummaryCardEmpty = () => {
     return (
         <article
-            className="relative flex-1 card"
+            className="card"
             aria-label="현재 위치 날씨"
         >
             <div className="flex items-center justify-center py-16 md:py-20">

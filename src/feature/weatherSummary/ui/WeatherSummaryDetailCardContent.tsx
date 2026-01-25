@@ -29,7 +29,7 @@ const WeatherSummaryDetailCardContent = () => {
 
     return (
         data ? <article
-            className="relative flex-1 card"
+            className="card min-w-0 max-w-full overflow-hidden"
             aria-label="현재 위치 날씨"
         >
             <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-2 mt-5">
@@ -52,23 +52,19 @@ const WeatherSummaryDetailCardContent = () => {
                     <p className="mt-1 text-label">{data?.currentSky}</p>
                 </div>
             </header>
-            <section className="mt-6" aria-label="오늘 시간별 기온">
+            <section className="mt-6 overflow-hidden" aria-label="오늘 시간별 기온">
                 <h3 className="mb-2 text-sm font-semibold text-secondary">
                     시간대별 기온
                 </h3>
 
-                <div className="relative -mx-4 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0 scrollbar-hide">
-                    <ol className="flex gap-3">
+                <div className="relative -mx-4 overflow-x-auto overflow-y-hidden px-4 pb-4 md:mx-0 md:px-0 scrollbar-hide w-full">
+                    <ol className="flex gap-3 w-max">
                         {data?.hourly.map((h, index) => {
                             const tempColor = WeatherUtil.getTemperatureColor(h?.temp);
                             return (
                                 <li
                                     key={`${h?.date}-${h?.time}-${index}`}
-                                    className="
-                          flex w-[92px] flex-shrink-0 flex-col items-center
-                          rounded-2xl border border-gray-200 bg-white
-                          px-2.5 py-3 shadow-sm
-                      "
+                                    className="flex w-[92px] flex-shrink-0 flex-col items-center card-sm rounded-2xl border border-gray-200 bg-white px-2.5 py-3"
                                 >
                                     <p className="text-[10px] font-medium text-tertiary">
                                         {h?.date}
