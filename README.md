@@ -45,6 +45,7 @@ npm run preview
 - [기술 스택](#기술-스택)
 - [주요 기능](#주요-기능)
 - [기술적 의사결정](#기술적-의사결정)
+- [테스트](#테스트)
 
 ## 프로젝트 구조
 
@@ -191,10 +192,13 @@ export const weatherKeys = createQueryKeys('weather', {
 
 **현재 위치 날씨 조회**
 
+날씨 데이터 조회 시 `WeatherUtil`의 헬퍼 함수들을 활용하여 코드를 간소화했습니다.
+
 ```javascript
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { WeatherApi } from "@shared/api/weatherApi";
 import { weatherKeys } from "@entities/weather/weather.queryKeys";
+import { WeatherUtil } from "@shared/utils/weather.util";
 
 /**
  * @description 현재 위치 날씨 정보 조회
@@ -208,42 +212,12 @@ export const useGetCurrentWeatherInfo = (coordinate: ICoordinate) => {
     select: (res: WeatherApiResponse) => {
       const now = new Date();
       const items = res.response.body?.items.item ?? [];
-      const today = `${now.getFullYear()}${WeatherUtil.pad2(now.getMonth() + 1)}${WeatherUtil.pad2(now.getDate())}`;
-      const currentHour = now.getHours();
-      const currentFcstTime = `${WeatherUtil.pad2(currentHour)}00`;
-
-      /** 현재 기온, 최저/최고 기온, 하늘 상태 조회 */
+      const today = WeatherUtil.formatTodayDate(now);
+      const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
       const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
-      const tempMinValues = WeatherUtil.getTodayTempValues(items, "TMN", today);
-      const tempMaxValues = WeatherUtil.getTodayTempValues(items, "TMX", today);
-      const tempMin = tempMinValues.length ? Math.min(...tempMinValues) : currentTemp;
-      const tempMax = tempMaxValues.length ? Math.max(...tempMaxValues) : currentTemp;
-
-      const currentSkyItem = items.find(
-        (x) => x.category === "SKY" && x.fcstDate === today && x.fcstTime === currentFcstTime
-      );
-      const currentSky = WeatherUtil.getSkyDescription(currentSkyItem?.fcstValue);
-
-      /** 시간대별 기온 및 하늘 상태 데이터 생성 */
-      const hourly = items
-        .filter((x) => x.category === "TMP")
-        .sort((a, b) => {
-          const dateCompare = a.fcstDate.localeCompare(b.fcstDate);
-          return dateCompare !== 0 ? dateCompare : a.fcstTime.localeCompare(b.fcstTime);
-        })
-        .map((x) => {
-          const skyItem = items.find(
-            (item) => item.category === "SKY" && item.fcstDate === x.fcstDate && item.fcstTime === x.fcstTime
-          );
-          return {
-            date: `${x.fcstDate.slice(4, 6)}/${x.fcstDate.slice(6, 8)}`,
-            time: `${String(x.fcstTime ?? "").slice(0, 2)}:00`,
-            temp: Number(x.fcstValue),
-            description: WeatherUtil.getSkyDescription(skyItem?.fcstValue),
-          };
-        })
-        .filter((x) => Number.isFinite(x.temp));
-
+      const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
+      const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
+      const hourly = WeatherUtil.createHourlyData(items);
       return {
         currentTemp,
         currentSky,
@@ -260,6 +234,9 @@ export const useGetCurrentWeatherInfo = (coordinate: ICoordinate) => {
 
 ```javascript
 import { useSuspenseQueries } from "@tanstack/react-query";
+import { weatherKeys } from "@entities/weather/weather.queryKeys";
+import { WeatherApi } from "@shared/api/weatherApi";
+import { WeatherUtil } from "@shared/utils/weather.util";
 
 /**
  * @description 즐겨찾기 날씨 정보 일괄 조회
@@ -274,27 +251,19 @@ export const useGetFavoriteWeatherInfo = (favorites: IFavorite[]) => {
       select: (res: WeatherApiResponse) => {
         const now = new Date();
         const items = res.response.body?.items.item ?? [];
-        const today = `${now.getFullYear()}${WeatherUtil.pad2(now.getMonth() + 1)}${WeatherUtil.pad2(now.getDate())}`;
-        const currentHour = now.getHours();
-        const currentFcstTime = `${WeatherUtil.pad2(currentHour)}00`;
-
+        const today = WeatherUtil.formatTodayDate(now);
+        const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
         const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
-        const tempMinValues = WeatherUtil.getTodayTempValues(items, "TMN", today);
-        const tempMaxValues = WeatherUtil.getTodayTempValues(items, "TMX", today);
-        const tempMin = tempMinValues.length ? Math.min(...tempMinValues) : currentTemp;
-        const tempMax = tempMaxValues.length ? Math.max(...tempMaxValues) : currentTemp;
-
-        const currentSkyItem = items.find(
-          (x) => x.category === "SKY" && x.fcstDate === today && x.fcstTime === currentFcstTime
-        );
-        const currentSky = WeatherUtil.getSkyDescription(currentSkyItem?.fcstValue);
+        const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
+        const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
+        const hourly = WeatherUtil.createHourlyData(items);
 
         return {
           currentTemp,
           currentSky,
           tempMax,
           tempMin,
-          id: f.id,
+          hourly,
         };
       },
     })),
@@ -540,3 +509,20 @@ const WeatherSummaryDetailCardContent = () => {
 
 - 유틸리티 퍼스트 접근으로 빠른 UI 개발
 - 반응형 디자인 적용
+
+## 테스트
+
+프로젝트는 Vitest를 사용하여 유닛 테스트를 작성하고 있습니다.
+
+### 테스트 실행
+
+```bash
+npm run test
+```
+
+### 주요 테스트 케이스
+
+1. WeatherUtil 테스트
+2. DistrictUtil 테스트
+3. Query Keys 테스트
+4. Store 테스트
