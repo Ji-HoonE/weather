@@ -217,9 +217,9 @@ export const useGetCurrentWeatherInfo = (coordinate: ICoordinate) => {
             const today = WeatherUtil.formatTodayDate(now);
             const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
             const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
-            const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
+            const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, baseDate, currentTemp);
             const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
-            const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
+            const hourly = WeatherUtil.createHourlyData(items);
             return {
                 currentTemp,
                 currentSky,
@@ -230,7 +230,6 @@ export const useGetCurrentWeatherInfo = (coordinate: ICoordinate) => {
         },
     });
 };
-
 ```
 
 **즐겨찾기 장소 날씨 일괄 조회**
@@ -258,9 +257,9 @@ export const useGetFavoriteWeatherInfo = (favorite: IFavorite[]) => {
                 const today = WeatherUtil.formatTodayDate(now);
                 const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
                 const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
-                const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
+                const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, baseDate, currentTemp);
                 const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
-                const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
+                const hourly = WeatherUtil.createHourlyData(items);
                 return {
                     currentTemp,
                     currentSky,
