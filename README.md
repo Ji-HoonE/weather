@@ -178,15 +178,16 @@ import { WeatherUtil } from "@/shared/utils/weather.util";
  * @description 날씨 API 쿼리 키 생성
  */
 export const weatherKeys = createQueryKeys('weather', {
-  byCoords: (coords: ICoordinate) => {
-    const { nx, ny } = WeatherUtil.convertToGrid(coords.lat, coords.lon);
-    return {
-      queryKey: [
-        nx ?? '',
-        ny ?? '',
-      ],
-    };
-  },
+    byCoords: (coords: ICoordinate, baseTime: string) => {
+        const { nx, ny } = DistrictUtil.convertToGrid(coords.lat, coords.lon);
+        return {
+            queryKey: [
+                nx ?? '',
+                ny ?? '',
+                baseTime,
+            ],
+        };
+    },
 });
 ```
 
@@ -204,30 +205,32 @@ import { WeatherUtil } from "@shared/utils/weather.util";
  * @description 현재 위치 날씨 정보 조회
  */
 export const useGetCurrentWeatherInfo = (coordinate: ICoordinate) => {
-  return useSuspenseQuery({
-    queryKey: weatherKeys.byCoords(coordinate).queryKey,
-    queryFn: () => WeatherApi.getCurrentWeather(coordinate),
-    staleTime: WEATHER_STALE_TIME,
-    gcTime: GC_TIME,
-    select: (res: WeatherApiResponse) => {
-      const now = new Date();
-      const items = res.response.body?.items.item ?? [];
-      const today = WeatherUtil.formatTodayDate(now);
-      const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
-      const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
-      const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
-      const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
-      const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
-      return {
-        currentTemp,
-        currentSky,
-        tempMax,
-        tempMin,
-        hourly,
-      };
-    },
-  });
+    const baseDate = WeatherUtil.getBaseDate();
+    return useSuspenseQuery({
+        queryKey: weatherKeys.byCoords(coordinate, baseDate).queryKey,
+        queryFn: () => WeatherApi.getCurrentWeather(coordinate),
+        staleTime: WEATHER_STALE_TIME,
+        gcTime: GC_TIME,
+        select: (res: WeatherApiResponse) => {
+            const now = new Date();
+            const items = res.response.body?.items.item ?? [];
+            const today = WeatherUtil.formatTodayDate(now);
+            const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
+            const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
+            const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
+            const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
+            const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
+            return {
+                currentTemp,
+                currentSky,
+                tempMax,
+                tempMin,
+                hourly,
+            };
+        },
+    });
 };
+
 ```
 
 **즐겨찾기 장소 날씨 일괄 조회**
@@ -241,33 +244,33 @@ import { WeatherUtil } from "@shared/utils/weather.util";
 /**
  * @description 즐겨찾기 날씨 정보 일괄 조회
  */
-export const useGetFavoriteWeatherInfo = (favorites: IFavorite[]) => {
-  return useSuspenseQueries({
-    queries: favorites.map((f) => ({
-      queryKey: weatherKeys.byCoords(f.coords).queryKey,
-      queryFn: () => WeatherApi.getCurrentWeather(f.coords),
-      staleTime: WEATHER_STALE_TIME,
-      gcTime: GC_TIME,
-      select: (res: WeatherApiResponse) => {
-        const now = new Date();
-        const items = res.response.body?.items.item ?? [];
-        const today = WeatherUtil.formatTodayDate(now);
-        const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
-        const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
-        const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
-        const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
-        const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
-
-        return {
-          currentTemp,
-          currentSky,
-          tempMax,
-          tempMin,
-          hourly,
-        };
-      },
-    })),
-  });
+export const useGetFavoriteWeatherInfo = (favorite: IFavorite[]) => {
+    const baseDate = WeatherUtil.getBaseDate();
+    return useSuspenseQueries({
+        queries: favorite.map((f) => ({
+            queryKey: weatherKeys.byCoords(f.coords, baseDate).queryKey,
+            queryFn: () => WeatherApi.getCurrentWeather(f.coords),
+            staleTime: WEATHER_STALE_TIME,
+            gcTime: GC_TIME,
+            select: (res: WeatherApiResponse) => {
+                const now = new Date();
+                const items = res.response.body?.items.item ?? [];
+                const today = WeatherUtil.formatTodayDate(now);
+                const currentFcstTime = WeatherUtil.formatCurrentFcstTime(now);
+                const currentTemp = WeatherUtil.findNumber(items, "TMP", today, currentFcstTime);
+                const { tempMin, tempMax } = WeatherUtil.getTodayTempRange(items, today, currentTemp);
+                const currentSky = WeatherUtil.getCurrentSky(items, today, currentFcstTime);
+                const hourly = WeatherUtil.createHourlyData(items, today, currentFcstTime);
+                return {
+                    currentTemp,
+                    currentSky,
+                    tempMax,
+                    tempMin,
+                    hourly,
+                };
+            },
+        })),
+    });
 };
 ```
 
@@ -526,3 +529,13 @@ npm run test
 2. DistrictUtil 테스트
 3. Query Keys 테스트
 4. Store 테스트
+
+## 추가 사항
+
+### BaseTime 0200시 고정
+
+기상청 단기예보 API의 `base_time` 파라미터를 `0200`시로 고정하여 사용하고 있습니다.
+
+**이유**
+
+- **TMN(최저기온) 및 TMX(최고기온) 데이터 조회**: 기상청 단기예보 API에서 최저/최고 기온 데이터는 매일 02시에 발표되는 데이터에 포함되어 있습니다.
